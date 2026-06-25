@@ -1,6 +1,26 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, g
+from database.db import get_db, init_db, seed_db
 
 app = Flask(__name__)
+
+
+@app.teardown_appcontext
+def close_db(e=None):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+@app.cli.command("init-db")
+def init_db_command():
+    init_db()
+    print("Database initialised.")
+
+
+@app.cli.command("seed-db")
+def seed_db_command():
+    seed_db()
+    print("Database seeded.")
 
 
 # ------------------------------------------------------------------ #
